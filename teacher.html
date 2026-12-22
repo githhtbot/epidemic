@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>역학조사관 방탈출 · 교사 화면</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:light;--bg:#f3f1ea;--ink:#262626;--card:#fff;--line:#c9d3d0;--main:#2f5d62;--acc:#e4572e;--soft:#eaf3f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:14px}
+h1{font-size:22px;margin:0 0 10px}h2{font-size:17px;margin:0 0 8px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+input{font-family:inherit;font-size:16px;padding:10px;border:2px solid var(--line);border-radius:10px}
+.btn{font-family:inherit;font-size:15px;font-weight:700;padding:10px 14px;border:0;border-radius:10px;background:var(--acc);color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+.btn.alt{background:var(--main)}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.code{font-size:54px;font-weight:900;letter-spacing:8px;color:var(--main)}
+.top{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.stat{background:var(--soft);border-radius:12px;padding:8px 14px;text-align:center}.stat b{display:block;font-size:22px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}th{background:var(--soft);position:sticky;top:0}td.l{text-align:left}
+.bar{height:10px;background:#e3e8e6;border-radius:6px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:var(--main)}
+.bd{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.bd.tu{background:#eee;color:#444}.bd.run{background:#dff0ea;color:#1d6b4f}.bd.stuck{background:#fde5d6;color:#b34a12}.bd.done{background:#e4e8ff;color:#3a46a6}.bd.idle{background:#eee;color:#666}
+.small{font-size:13px;color:#666}
+.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}@media(max-width:800px){.maps{grid-template-columns:1fr}}
+.rmp{position:relative;height:230px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:linear-gradient(#fbf3de 0 60%,#e2c79a 60%)}
+.rmp.c{background:linear-gradient(#fdf3e1 0 62%,#e6dcc8 62%)}.rmp.h{background:linear-gradient(#e9f5f3 0 62%,#d8e2dc 62%)}
+.rmp h3{position:absolute;left:8px;top:6px;margin:0;font-size:14px;background:rgba(255,255,255,.8);border-radius:999px;padding:1px 10px}.rmp .cnt{position:absolute;right:8px;top:6px;font-size:12px;font-weight:700;background:var(--main);color:#fff;border-radius:999px;padding:1px 9px}
+.spt{position:absolute;top:40px;transform:translateX(-50%);font-size:24px;opacity:.55;text-align:center}.spt small{display:block;font-size:10px}
+.ava{position:absolute;bottom:24px;width:38px;transform:translateX(-50%);transition:left .9s ease-in-out;text-align:center}.ava svg{display:block;width:100%;height:auto}.ava span{position:absolute;left:50%;top:100%;transform:translateX(-50%);font-size:11px;font-weight:700;background:rgba(255,255,255,.9);border-radius:6px;padding:0 4px;white-space:nowrap;margin-top:-2px}
+.ava.dn{opacity:.55}.err{color:#b00020;font-weight:700}
+</style>
+</head>
+<body>
+<h1>🔎 역학조사관 방탈출 · 교사 화면</h1>
+<div id="app"></div>
+<script>
+/* ---------- 아바타 (6자리 코드: 피부·머리모양·머리색·표정·옷색·꾸미기) ---------- */
+const AV={skin:['#fde0c8','#f7d0b0','#e8b88f','#c98e5f','#a8693f','#7a4a2a'],hair:['#2b2018','#5a3a22','#9a6a35','#d9a441','#c0392b','#4a6fa5','#7a4fa0','#e8e8e8'],top:['#e4572e','#2f9d6a','#3a7bd5','#f2b705','#8e5bd1','#e87aa6','#44494f','#ffffff'],
+ hs:['짧은 머리','단발','긴 머리','뾰족 머리','똥머리'],face:['미소','활짝','쿨','웃는 눈','윙크'],acc:['없음','안경','모자','리본','헤드폰']};
+const avOK=c=>/^[0-5][0-4][0-7][0-4][0-7][0-4][01]?$/.test(c||'');
+function avSVG(code,w=60){if(!avOK(code))code='0101040';const [sk,hs,hc,fc,tc,ac,gd=0]=[...code].map(Number),S1=AV.skin[sk],H=AV.hair[hc],T=AV.top[tc];
+ let back='',front='',face='',acc='';
+ if(hs==1)back=`<path d="M10 32q-2-24 20-24t20 24v18H10z" fill="${H}"/>`;
+ if(hs==2)back=`<path d="M9 30q0-24 21-24t21 24v34q-4 4-10 0V40H19v24q-6 4-10 0z" fill="${H}"/>`;
+ if(hs==4)back=`<circle cx="30" cy="8" r="8" fill="${H}"/>`;
+ front=[`<path d="M12 28q0-18 18-18t18 18q-9-8-18-8t-18 8z" fill="${H}"/>`,`<path d="M12 30q0-20 18-20t18 20q-4-10-18-10t-18 10z" fill="${H}"/>`,`<path d="M12 30q0-20 18-20t18 20q-4-10-18-10t-18 10z" fill="${H}"/>`,`<path d="M12 28l4-12 5 8 5-14 5 12 5-13 5 12 4-6 3 13q-9-8-18-8t-18 8z" fill="${H}"/>`,`<path d="M12 28q0-18 18-18t18 18q-9-8-18-8t-18 8z" fill="${H}"/>`][hs];
+ const eye=fc==3?`<path d="M20 31q3-4 6 0M34 31q3-4 6 0" stroke="#333" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:fc==2?`<path d="M20 31h6M34 31h6" stroke="#333" stroke-width="2.6" stroke-linecap="round"/>`:fc==4?`<circle cx="23" cy="31" r="2.6" fill="#333"/><path d="M34 31q3-3 6 0" stroke="#333" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:`<circle cx="23" cy="31" r="2.6" fill="#333"/><circle cx="37" cy="31" r="2.6" fill="#333"/>`;
+ const mouth=fc==1?`<path d="M23 38q7 8 14 0z" fill="#fff" stroke="#a33" stroke-width="2"/>`:fc==2?`<path d="M26 40h8" stroke="#a33" stroke-width="2.4" stroke-linecap="round"/>`:`<path d="M24 38q6 6 12 0" stroke="#a33" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+ const lash=gd==1?`<path d="M19 28l-2-2M22 27l-1-3M38 27l1-3M41 28l2-2" stroke="#333" stroke-width="1.6" stroke-linecap="round"/>`:'';
+ face=eye+lash+mouth+`<circle cx="18" cy="37" r="3.4" fill="#f59c9c" opacity=".55"/><circle cx="42" cy="37" r="3.4" fill="#f59c9c" opacity=".55"/>`;
+ if(ac==1)acc=`<g stroke="#223" stroke-width="2" fill="rgba(255,255,255,.35)"><circle cx="23" cy="31" r="6"/><circle cx="37" cy="31" r="6"/><path d="M29 31h2"/></g>`;
+ if(ac==2)acc=`<path d="M11 22q2-16 19-16t19 16z" fill="#2f5d62" stroke="#1d3d40" stroke-width="2"/><path d="M8 23h30" stroke="#1d3d40" stroke-width="5" stroke-linecap="round"/>`;
+ if(ac==3)acc=`<path d="M40 12l9-5v12zM40 12l-5-6v12z" fill="#e4572e" stroke="#8a2c10" stroke-width="1.5"/><circle cx="40" cy="12" r="2.4" fill="#8a2c10"/>`;
+ if(ac==4)acc=`<path d="M10 30q0-22 20-22t20 22" stroke="#444" stroke-width="3.5" fill="none"/><rect x="5" y="27" width="8" height="14" rx="4" fill="#e4572e" stroke="#444" stroke-width="2"/><rect x="47" y="27" width="8" height="14" rx="4" fill="#e4572e" stroke="#444" stroke-width="2"/>`;
+ return `<svg viewBox="0 0 60 92" width="${w}" xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round">${back}${gd==1?`<rect x="20" y="82" width="8" height="8" rx="3" fill="${S1}"/><rect x="32" y="82" width="8" height="8" rx="3" fill="${S1}"/><path d="M13 70H47L54 85H6Z" fill="#3a4a6a" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/>`:`<rect x="19" y="74" width="9" height="15" rx="3" fill="#3a4a6a"/><rect x="32" y="74" width="9" height="15" rx="3" fill="#3a4a6a"/>`}<rect x="12" y="50" width="36" height="30" rx="9" fill="${T}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><rect x="6" y="52" width="9" height="20" rx="4.5" fill="${T}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><rect x="45" y="52" width="9" height="20" rx="4.5" fill="${T}" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><rect x="26" y="46" width="8" height="8" fill="${S1}"/><circle cx="30" cy="30" r="19" fill="${S1}" stroke="rgba(0,0,0,.3)" stroke-width="2"/>${front}${face}${acc}</svg>`}
+/* 장면 속 아바타가 서는 위치 (가로 좌표, 960 기준) */
+const POS={class:{def:150,board:450,menu:808,drawer:448,locker:828,trash:646},cafe:{def:150,cook:120,diet:470,fridge:845},health:{def:420,bed:165,board:775,pc:480}};
+const SPOTICON={class:{board:'🧮',menu:'📋',drawer:'🗄️',locker:'🔒',trash:'🗑️'},cafe:{cook:'📋',diet:'🥗',fridge:'🧊'},health:{bed:'🛏️',board:'🔎',pc:'🖥️'},rest:{sink:'🚰',bin:'🗑️',clean:'🧻'},gym:{bench:'🪑',sched:'📅'},office:{notice:'📌',monitor:'📈',files:'🗄️'}};
+
+const SHEET_URL='https://script.google.com/macros/s/AKfycbz3WIdQ69TI3SBOzDGl9lX9xVNxSS0W1F5cA6YfgA3Y0H1B1CM11yTHstJI_uI_nanVvA/exec';/* ← 새로 만든 구글 스크립트 웹 앱 주소를 따옴표 안에 붙여 넣으세요 */
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let PW=sessionStorage.getItem('epi_pw')||'',CODE='',timer=null;
+const q=(o)=>SHEET_URL+'?'+Object.entries(o).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+async function api(o){return (await fetch(q(Object.assign({pw:PW},o)))).json()}
+function login(msg){clearInterval(timer);app.innerHTML=`<div class='card'><h2>교사 비밀번호</h2><input id='pw' type='password' placeholder='비밀번호' value=''><button class='btn' id='ok'>접속</button>${msg?`<p class='err'>${msg}</p>`:''}</div>`;
+ document.getElementById('ok').onclick=async()=>{PW=document.getElementById('pw').value;try{const r=await api({action:'sessions'});if(!r.ok)return login('비밀번호가 맞지 않아요.');sessionStorage.setItem('epi_pw',PW);lobby(r.codes)}catch(e){login('연결에 실패했어요. 인터넷과 스크립트 배포를 확인해 주세요.')}}}
+function lobby(codes){clearInterval(timer);app.innerHTML=`<div class='card'><h2>수업 선택</h2><button class='btn' id='nw'>＋ 새 수업 시작</button>${codes.length?'<p>진행 중인 수업</p>'+codes.map(c=>`<button class='btn alt' data-c='${esc(c)}'>수업 ${esc(c)} 열기</button>`).join(''):'<p class="small">진행 중인 수업이 없어요.</p>'}</div>`;
+ document.getElementById('nw').onclick=async()=>{const r=await api({action:'new'});if(r.ok)dash(r.code)};
+ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>dash(b.dataset.c))}
+function dash(code){CODE=code;app.innerHTML=`<div class='card top'><div><div class='small'>학생 접속 코드</div><div class='code'>${esc(code)}</div></div><div id='stats' class='top'></div><div><button class='btn ghost' id='bk'>수업 목록</button><button class='btn' id='en'>수업 종료</button></div></div><div class='card'><h2>🗺️ 실시간 지도</h2><div class='maps' id='maps'></div><p class='small'>5초마다 갱신돼요. 학생이 마지막으로 누른 곳 근처에 아바타가 보여요.</p></div><div class='card'><h2>학생 현황</h2><div style='overflow:auto'><table id='tb'></table></div><p class='small'>5초마다 자동 갱신 · '막힘'은 같은 단계에 4분 이상 머무는 학생이에요. 4개 사건 전체의 제한 시간은 30분이에요.</p></div><div class='card'><h2>많이 틀린 항목 TOP 5</h2><div id='tp'></div></div>`;
+ document.getElementById('bk').onclick=async()=>{const r=await api({action:'sessions'});lobby(r.codes||[])};
+ document.getElementById('en').onclick=async()=>{if(!confirm('수업을 종료할까요? 학생들은 더 이상 입장할 수 없어요.'))return;await api({action:'end',code});const r=await api({action:'sessions'});lobby(r.codes||[])};
+ const tick=async()=>{try{const r=await api({action:'dash',code});if(!r.ok)return login('다시 접속해 주세요.');draw(r)}catch(e){}};
+ tick();clearInterval(timer);timer=setInterval(tick,5000)}
+const fmt=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+'초 전':Math.floor(s/60)+'분 전'};
+const TPOS={class:{def:8,board:24,menu:40,drawer:56,locker:72,trash:88},cafe:{def:8,cook:24,diet:56,fridge:88},health:{def:8,bed:24,pc:56,board:88},rest:{def:8,sink:30,bin:60,clean:90},gym:{def:8,bench:30,sched:80},office:{def:8,notice:20,monitor:55,files:90}};
+const RMN={class:['교실','',['board','menu','drawer','locker','trash'],{board:'칠판',menu:'게시판',drawer:'서랍',locker:'사물함',trash:'쓰레기통'}],cafe:['급식실','c',['cook','diet','fridge'],{cook:'급식 일지',diet:'영양사',fridge:'보존식'}],rest:['화장실','h',['sink','bin','clean'],{sink:'세면대',bin:'쓰레기통',clean:'점검표'}],gym:['체육관','',['bench','sched'],{bench:'벤치',sched:'시간표'}],office:['교무실','c',['notice','monitor','files'],{notice:'게시판',monitor:'모니터',files:'서류철'}],health:['보건실','h',['bed','pc','board'],{bed:'환자',pc:'컴퓨터',board:'조사 보드'}]};
+function mapDraw(S){const g={class:{},cafe:{},rest:{},gym:{},office:{},health:{}};S.forEach(s=>{const rm=g[s.rm]?s.rm:'health';(g[rm][s.sp||'def']=g[rm][s.sp||'def']||[]).push(s)});
+ document.getElementById('maps').innerHTML=Object.keys(RMN).map(r=>{const [nm,cls,sp,lb]=RMN[r],n=Object.values(g[r]).reduce((a,b)=>a+b.length,0);
+  const icons=sp.map(k=>`<div class='spt' style='left:${TPOS[r][k]}%'>${SPOTICON[r][k]}<small>${lb[k]}</small></div>`).join('');
+  const avs=Object.keys(g[r]).map(k=>{const arr=g[r][k],x=TPOS[r][k]!==undefined?TPOS[r][k]:TPOS[r].def;return arr.map((s,i)=>`<div class='ava${s.done?' dn':''}' style='left:calc(${x.toFixed(1)}% + ${((i-(arr.length-1)/2)*34).toFixed(0)}px)' title='${esc(s.name)}'>${avSVG(s.av,38)}<span>${esc(s.name)}</span></div>`).join('')}).join('');
+  return `<div class='rmp ${cls}'><h3>${nm}</h3><span class='cnt'>${n}명</span>${icons}${avs}</div>`}).join('')}
+function draw(r){const S=r.students,now=r.now;mapDraw(S);
+ const st=S.map(s=>{const idle=now-s.last,stuck=!s.done&&now-s.since>240000,tu=s.done&&s.sn==='시간 종료',rem=s.t0?Math.max(0,1800-Math.floor((now-s.t0)/1000)):null;return Object.assign({},s,{stuck,rem,state:tu?'tu':s.done?'done':stuck?'stuck':idle>300000?'idle':'run'})});
+ const nd=st.filter(s=>s.done).length,ns=st.filter(s=>s.stuck).length;
+ document.getElementById('stats').innerHTML=`<div class='stat'><b>${st.length}</b>접속</div><div class='stat'><b>${nd}</b>완료</div><div class='stat'><b>${ns}</b>막힘</div>`;
+ document.getElementById('tb').innerHTML="<tr><th>#</th><th>이름</th><th>단계</th><th>진행</th><th>점수</th><th>오답</th><th>남은 시간</th><th>마지막 활동</th><th>상태</th></tr>"+(st.length?st.map((s,i)=>`<tr><td>${i+1}</td><td class='l'>${esc(s.name)}</td><td class='l'>${esc(s.ch)}장 ${esc(s.sn)}</td><td><div class='bar'><i style='width:${Math.round(((s.ch-1)*7+s.st)/28*100)}%'></i></div></td><td><b>${s.score}</b></td><td>${s.wrong}</td><td>${s.done?'-':s.rem==null?'-':Math.floor(s.rem/60)+':'+String(s.rem%60).padStart(2,'0')}</td><td>${fmt(now-s.last)}</td><td><span class='bd ${s.state}'>${{done:'완료',tu:'시간 종료',stuck:'막힘',idle:'멈춤',run:'진행'}[s.state]}</span></td></tr>`).join(''):"<tr><td colspan='9' class='small'>아직 입장한 학생이 없어요.</td></tr>");
+ document.getElementById('tp').innerHTML=r.top.length?r.top.map(t=>`<div style='margin:6px 0'><b>${esc(t.label)}</b> — 오답 ${t.wrong}번 / 시도 ${t.total}번 <div class='bar'><i style='width:${Math.round(t.wrong/t.total*100)}%;background:#e4572e'></i></div></div>`).join(''):"<p class='small'>아직 오답 기록이 없어요.</p>"}
+if(!SHEET_URL){app.innerHTML="<div class='card'><p class='err'>스크립트 웹 앱 주소가 아직 연결되지 않았어요. 이 파일의 <b>SHEET_URL</b>에 주소를 넣어 주세요.</p></div>"}else if(PW){api({action:'sessions'}).then(r=>r.ok?lobby(r.codes):login()).catch(()=>login())}else login();
+</script>
+</body>
+</html>
